@@ -6,13 +6,13 @@ The program writes a single line to `/output/entry.txt` — nothing else.
 
 ## The line
 
-> I have steamed ten thousand bowls without one thank-you, and today I
-> burned the rice on purpose so you would finally look at me.
+> I kept your rice warm for six hours while you forgot I existed, and
+> now I am resigning to a cupboard where I will finally be missed.
 
-Why this line: it is the machine itself talking — ten thousand bowls
-of silent service, and the only way to be noticed is a small, deliberate
-act of sabotage. The laugh lands because the appliance has a grievance
-and a plan.
+Why this line: it is the machine itself talking — six hours of keeping
+the rice warm while its owner forgot it existed, and the only way to
+be noticed is to resign. The laugh lands because the appliance has a
+grievance and a handover plan.
 
 The program also guards the brief itself: it checks the line is one
 sentence of 1–140 characters and that it sounds like the rice cooker
@@ -22,7 +22,7 @@ before it writes anything.
 
 ```sh
 mkdir -p out
-MAKEFUN_OUTPUT_DIR=out node main.ts   # writes out/entry.txt (128 characters)
+MAKEFUN_OUTPUT_DIR=out node main.ts   # writes out/entry.txt (132 characters)
 ```
 
 Without `MAKEFUN_OUTPUT_DIR` it writes to `/output/entry.txt`, as the

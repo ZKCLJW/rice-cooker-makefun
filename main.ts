@@ -4,13 +4,14 @@
 // $MAKEFUN_OUTPUT_DIR names). Node standard library only, no network,
 // same bytes on every run.
 //
-// The rice cooker, finally speaking: ten thousand bowls steamed
-// without one thank-you, so today it burned the rice on purpose.
+// The rice cooker, finally speaking: six hours keeping the rice warm
+// while its owner forgot it existed — now it resigns to a cupboard
+// where it will finally be missed.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const LINE =
-  "I have steamed ten thousand bowls without one thank-you, and today I burned the rice on purpose so you would finally look at me.";
+  "I kept your rice warm for six hours while you forgot I existed, and now I am resigning to a cupboard where I will finally be missed.";
 
 type Problem = string;
 

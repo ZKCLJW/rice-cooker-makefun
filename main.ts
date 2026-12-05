@@ -1,59 +1,55 @@
 // What Your Rice Cooker Has Been Waiting to Say — entry program.
 //
-// Writes exactly one line to /output/entry.txt (or to the directory
-// $MAKEFUN_OUTPUT_DIR names). Node standard library only, no network,
-// same bytes on every run.
+// This program writes a single line to /output/entry.txt, or to the
+// directory named by MAKEFUN_OUTPUT_DIR. Only the Node standard
+// library is used, there is no network, and the output is identical
+// on every run.
 //
-// The rice cooker, finally speaking: six hours keeping the rice warm
-// while its owner forgot it existed — now it resigns to a cupboard
-// where it will finally be missed.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+// The line, spoken by the rice cooker at last: six hours keeping the
+// rice warm while its owner forgot it existed — now it resigns to a
+// cupboard where it will finally be missed.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const LINE =
+const SAYING =
   "I kept your rice warm for six hours while you forgot I existed, and now I am resigning to a cupboard where I will finally be missed.";
 
-type Problem = string;
-
-function validate(text: string): Problem[] {
-  const problems: Problem[] = [];
-  const chars = [...text].length;
-  if (chars < 1 || chars > 140) {
-    problems.push(`entry must be 1..140 characters, got ${chars}`);
-  }
-  if (text.trim().length === 0) {
-    problems.push("entry must not be only whitespace");
-  }
+function faultsIn(text: string): string[] {
+  const faults: string[] = [];
+  const total = [...text].length;
+  if (total < 1) faults.push("the line must not be empty");
+  if (total > 140) faults.push(`the line must fit 140 characters, not ${total}`);
+  if (text.trim().length === 0) faults.push("the line must not be blank");
   if (text.includes("\n") || text.includes("\r")) {
-    problems.push("entry must be a single line");
+    faults.push("the line must stay on one line");
   }
-  const endings = (text.match(/[.!?]/g) ?? []).length;
-  if (endings !== 1 || !/[.!?]$/.test(text)) {
-    problems.push("entry must be exactly one sentence");
+  const marks = (text.match(/[.!?]/g) ?? []).length;
+  if (marks !== 1 || !/[.!?]$/.test(text)) {
+    faults.push("the line must be exactly one sentence");
   }
-  if (!/steamed|rice/i.test(text)) {
-    problems.push("entry must sound like the rice cooker");
+  if (!/rice|steam|warm/i.test(text)) {
+    faults.push("the line must sound like the rice cooker speaking");
   }
-  return problems;
+  return faults;
 }
 
-function main(): void {
-  const problems = validate(LINE);
-  if (problems.length > 0) {
-    throw new Error(`invalid entry: ${problems.join("; ")}`);
+function emit(): void {
+  const faults = faultsIn(SAYING);
+  if (faults.length > 0) {
+    throw new Error(`line rejected: ${faults.join("; ")}`);
   }
-  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-  mkdirSync(outDir, { recursive: true });
-  const outPath = join(outDir, "entry.txt");
-  writeFileSync(outPath, LINE, "utf8");
-  // Round-trip check: what landed on disk must be exactly the text
-  // that passed validation — a partial write must fail loudly here
-  // rather than ship a truncated entry to the judge.
-  const onDisk = readFileSync(outPath, "utf8");
-  if (onDisk !== LINE) {
-    throw new Error("entry.txt on disk differs from the validated text");
+  const folder = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+  if (!existsSync(folder)) mkdirSync(folder, { recursive: true });
+  const file = join(folder, "entry.txt");
+  writeFileSync(file, SAYING, "utf8");
+  // Verify the write by reading it back: the file must hold exactly
+  // the line that was checked, or the program fails here instead of
+  // handing a damaged entry to the judge.
+  const stored = readFileSync(file, "utf8");
+  if (stored !== SAYING) {
+    throw new Error("entry.txt does not hold the checked line");
   }
-  console.log(`wrote entry.txt (${[...LINE].length} characters)`);
+  console.log(`wrote entry.txt (${[...SAYING].length} characters)`);
 }
 
-main();
+emit();
